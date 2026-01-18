@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What Should You Build? | AI for Media</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --navy: #0a1628;
+      --navy-light: #152238;
+      --navy-mid: #1e3a5f;
+      --green: #2eda8c;
+      --green-dark: #25b874;
+      --green-light: #5de8a8;
+    }
+    body {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 50%, var(--navy) 100%);
+      min-height: 100vh;
+    }
+    .card {
+      background: rgba(21, 34, 56, 0.5);
+      backdrop-filter: blur(10px);
+    }
+    .option-btn {
+      background: rgba(30, 58, 95, 0.5);
+      border: 1px solid var(--navy-mid);
+      transition: all 0.2s;
+    }
+    .option-btn:hover {
+      background: rgba(46, 218, 140, 0.13);
+      border-color: var(--green);
+    }
+    .green-btn {
+      background: var(--green);
+      color: var(--navy);
+      transition: background 0.2s;
+    }
+    .green-btn:hover {
+      background: var(--green-light);
+    }
+    .progress-dot {
+      transition: background 0.2s;
+    }
+    .icon-box {
+      background: var(--navy-mid);
+    }
+    .icon-box-active {
+      background: var(--green);
+    }
+    .tag {
+      background: var(--green);
+      color: var(--navy);
+    }
+    .code-block {
+      background: var(--navy);
+    }
+    .tips-box {
+      background: linear-gradient(135deg, rgba(46, 218, 140, 0.08) 0%, rgba(21, 34, 56, 0.5) 100%);
+      border: 1px solid rgba(46, 218, 140, 0.2);
+    }
+    .stat-box {
+      background: rgba(30, 58, 95, 0.5);
+    }
+  </style>
+</head>
+<body class="text-white p-4 md:p-8">
+  <div id="app" class="max-w-2xl mx-auto"></div>
+
+  <script>
+    const brand = {
+      navy: '#0a1628',
+      navyLight: '#152238',
+      navyMid: '#1e3a5f',
+      green: '#2eda8c',
+      greenDark: '#25b874',
+      greenLight: '#5de8a8',
+    };
+
+    const projectTypes = {
+      explainer: {
+        name: "Interactive Explainer",
+        icon: "lightbulb",
+        description: "Help audiences understand complex topics through exploration",
+        examples: ["How a bill becomes law (clickable flowchart)", "Product feature walkthrough", "Policy impact explainer", "Campaign results breakdown"],
+        complexity: "Medium",
+        time: "2-4 hours with AI assistance"
+      },
+      calculator: {
+        name: "Calculator / Tool",
+        icon: "calculator",
+        description: "Let users input their own data to get personalised insights",
+        examples: ["'How much would this policy cost you?'", "ROI calculator for clients", "Coverage value estimator", "Budget impact tool"],
+        complexity: "Low-Medium",
+        time: "1-3 hours with AI assistance"
+      },
+      dataViz: {
+        name: "Data Visualisation",
+        icon: "chart",
+        description: "Transform datasets into explorable visual stories",
+        examples: ["Campaign performance dashboard", "Searchable media coverage database", "Interactive maps", "Industry trend explorer"],
+        complexity: "Medium-High",
+        time: "3-6 hours with AI assistance"
+      },
+      quiz: {
+        name: "Quiz / Assessment",
+        icon: "message",
+        description: "Engage audiences while teaching them something",
+        examples: ["'Test your knowledge'", "Brand persona matcher", "Myth vs fact checker", "'Which solution fits your needs?'"],
+        complexity: "Low",
+        time: "1-2 hours with AI assistance"
+      },
+      simulator: {
+        name: "Simulator / Game",
+        icon: "zap",
+        description: "Let users experience decisions and consequences",
+        examples: ["'Balance the budget' game", "Crisis response simulator", "Choose-your-own-adventure story", "Day in the life experience"],
+        complexity: "High",
+        time: "4-8 hours with AI assistance"
+      },
+      timeline: {
+        name: "Interactive Timeline",
+        icon: "clock",
+        description: "Guide audiences through events with context and media",
+        examples: ["Breaking news tracker", "Company milestone showcase", "Campaign journey", "Project/investigation progress"],
+        complexity: "Low-Medium",
+        time: "2-3 hours with AI assistance"
+      }
+    };
+
+    const questions = [
+      {
+        id: "goal",
+        question: "What's the primary goal of your story?",
+        options: [
+          { value: "explain", label: "Explain something complex", icon: "lightbulb" },
+          { value: "personalize", label: "Make it personal to the user", icon: "users" },
+          { value: "reveal", label: "Reveal patterns in data", icon: "chart" },
+          { value: "engage", label: "Engage and educate", icon: "sparkles" },
+          { value: "immerse", label: "Immerse in an experience", icon: "zap" }
+        ]
+      },
+      {
+        id: "data",
+        question: "What kind of source material do you have?",
+        options: [
+          { value: "dataset", label: "A dataset or database", icon: "chart" },
+          { value: "process", label: "A process or system to explain", icon: "code" },
+          { value: "narrative", label: "A narrative with key moments", icon: "file" },
+          { value: "variables", label: "Variables that affect outcomes", icon: "calculator" },
+          { value: "locations", label: "Geographic or spatial data", icon: "map" }
+        ]
+      },
+      {
+        id: "reader",
+        question: "What should users walk away with?",
+        options: [
+          { value: "understanding", label: "Deep understanding of how something works", icon: "lightbulb" },
+          { value: "personal", label: "Insight about their own situation", icon: "users" },
+          { value: "discovery", label: "Discoveries they found themselves", icon: "sparkles" },
+          { value: "memory", label: "A memorable experience", icon: "zap" },
+          { value: "action", label: "Information to take action", icon: "arrow" }
+        ]
+      },
+      {
+        id: "time",
+        question: "How much time can you invest?",
+        options: [
+          { value: "quick", label: "A few hours (ship fast)", icon: "zap" },
+          { value: "medium", label: "A day or two (some polish)", icon: "clock" },
+          { value: "extended", label: "A week+ (ambitious project)", icon: "sparkles" }
+        ]
+      }
+    ];
+
+    const vibePrompts = {
+      explainer: `I'm a comms professional building an interactive explainer about [TOPIC]. I want my audience to understand [KEY CONCEPT] through exploration.
+
+Create a React component that:
+- Breaks down [PROCESS/CONCEPT] into clickable/explorable steps
+- Uses visual metaphors to make abstract ideas concrete
+- Reveals information progressively as users interact
+- Works on mobile
+
+Keep it simple—I'll iterate from here.`,
+
+      calculator: `I'm a comms professional building a calculator tool about [TOPIC]. Users should be able to input [THEIR DATA] and see [PERSONALISED RESULT].
+
+Create a React component that:
+- Has a clean form for user inputs
+- Shows results in a clear, shareable format
+- Includes context about what the numbers mean
+- Handles edge cases gracefully
+
+Start simple—I can add complexity later.`,
+
+      dataViz: `I'm a comms professional with a dataset about [TOPIC]. I want my audience to explore [WHAT THE DATA SHOWS] themselves.
+
+Create a React component using Recharts that:
+- Displays [CHART TYPE] showing [VARIABLES]
+- Lets users filter/search by [CATEGORIES]
+- Highlights key insights without hiding the data
+- Works well on mobile
+
+Keep the initial version focused on one clear view.`,
+
+      quiz: `I'm a comms professional creating an interactive quiz about [TOPIC]. The goal is to [EDUCATE/REVEAL/ENGAGE] my audience about [KEY POINTS].
+
+Create a React component that:
+- Presents [NUMBER] questions with multiple choice answers
+- Shows explanations after each answer
+- Tracks and displays a final score
+- Encourages sharing results
+
+Keep scoring simple and explanations short.`,
+
+      simulator: `I'm a comms professional building a simulation where users can [EXPERIENCE/DECIDE/EXPLORE] related to [TOPIC].
+
+Create a React component that:
+- Presents choices that have consequences
+- Tracks the user's decisions and shows outcomes
+- Teaches through experience, not just information
+- Has a clear beginning, middle, and end
+
+Start with the core loop—we can add polish later.`,
+
+      timeline: `I'm a comms professional building an interactive timeline about [TOPIC/EVENTS].
+
+Create a React component that:
+- Shows events in chronological order
+- Lets users click for more context on each moment
+- Includes space for images/media
+- Scrolls smoothly between events
+
+Keep the structure simple—content is king here.`
+    };
+
+    const icons = {
+      lightbulb: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>`,
+      calculator: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>`,
+      chart: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></svg>`,
+      message: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>`,
+      zap: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+      clock: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+      users: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+      sparkles: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>`,
+      code: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+      file: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>`,
+      map: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>`,
+      arrow: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`,
+      arrowLeft: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>`,
+      chevron: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`
+    };
+
+    let state = {
+      currentStep: 0,
+      answers: {},
+      showResults: false,
+      selectedProject: null
+    };
+
+    function getRecommendations(answers) {
+      const scores = {
+        explainer: 0,
+        calculator: 0,
+        dataViz: 0,
+        quiz: 0,
+        simulator: 0,
+        timeline: 0
+      };
+
+      if (answers.goal === "explain") { scores.explainer += 3; scores.timeline += 2; }
+      if (answers.goal === "personalize") { scores.calculator += 3; scores.quiz += 2; }
+      if (answers.goal === "reveal") { scores.dataViz += 3; scores.explainer += 1; }
+      if (answers.goal === "engage") { scores.quiz += 3; scores.simulator += 2; }
+      if (answers.goal === "immerse") { scores.simulator += 3; scores.timeline += 2; }
+
+      if (answers.data === "dataset") { scores.dataViz += 3; scores.calculator += 1; }
+      if (answers.data === "process") { scores.explainer += 3; scores.simulator += 2; }
+      if (answers.data === "narrative") { scores.timeline += 3; scores.explainer += 1; }
+      if (answers.data === "variables") { scores.calculator += 3; scores.simulator += 2; }
+      if (answers.data === "locations") { scores.dataViz += 3; scores.timeline += 1; }
+
+      if (answers.reader === "understanding") { scores.explainer += 2; scores.timeline += 1; }
+      if (answers.reader === "personal") { scores.calculator += 3; scores.quiz += 1; }
+      if (answers.reader === "discovery") { scores.dataViz += 2; scores.simulator += 1; }
+      if (answers.reader === "memory") { scores.simulator += 2; scores.quiz += 1; }
+      if (answers.reader === "action") { scores.calculator += 2; scores.dataViz += 1; }
+
+      if (answers.time === "quick") { scores.simulator -= 2; scores.dataViz -= 1; scores.quiz += 1; scores.calculator += 1; }
+      if (answers.time === "extended") { scores.simulator += 1; scores.dataViz += 1; }
+
+      return Object.entries(scores)
+        .sort(([, a], [, b]) => b - a)
+        .slice(0, 3)
+        .map(([key]) => ({ key, ...projectTypes[key] }));
+    }
+
+    function handleAnswer(questionId, value) {
+      state.answers[questionId] = value;
+      if (state.currentStep < questions.length - 1) {
+        state.currentStep++;
+      } else {
+        state.showResults = true;
+      }
+      render();
+    }
+
+    function selectProject(key) {
+      state.selectedProject = key;
+      render();
+    }
+
+    function goBack() {
+      if (state.selectedProject) {
+        state.selectedProject = null;
+      } else if (state.showResults) {
+        state.showResults = false;
+        state.currentStep = questions.length - 1;
+      } else if (state.currentStep > 0) {
+        state.currentStep--;
+      }
+      render();
+    }
+
+    function reset() {
+      state = { currentStep: 0, answers: {}, showResults: false, selectedProject: null };
+      render();
+    }
+
+    function copyPrompt(text) {
+      navigator.clipboard.writeText(text);
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy prompt to clipboard'; }, 2000);
+    }
+
+    function renderLogo() {
+      return `
+        <div class="flex flex-col items-start">
+          <div class="flex items-baseline">
+            <span class="text-4xl font-bold tracking-tight text-white">AI</span>
+            <span class="text-lg font-medium ml-1 text-white">FOR</span>
+          </div>
+          <span class="text-5xl font-black tracking-tight -mt-2" style="color: ${brand.green}">MEDIA</span>
+        </div>
+      `;
+    }
+
+    function renderHeader() {
+      return `
+        <div class="text-center mb-8">
+          <div class="flex justify-center mb-6">${renderLogo()}</div>
+          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm mb-4" style="background: ${brand.green}20; color: ${brand.greenLight}">
+            ${icons.sparkles}
+            For journalists and PRs who vibe code
+          </div>
+          <h1 class="text-3xl md:text-4xl font-bold mb-2">What Should You Build?</h1>
+          <p style="color: #8898aa">Answer a few questions. Get a project type + starter prompt.</p>
+        </div>
+      `;
+    }
+
+    function renderProgress() {
+      if (state.showResults || state.selectedProject) return '';
+      return `
+        <div class="flex gap-2 mb-8 justify-center">
+          ${questions.map((_, idx) => `
+            <div class="h-1.5 w-12 rounded-full progress-dot" style="background: ${idx <= state.currentStep ? brand.green : brand.navyMid}"></div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderBackButton() {
+      if (state.currentStep === 0 && !state.showResults && !state.selectedProject) return '';
+      return `
+        <button onclick="goBack()" class="flex items-center gap-2 mb-6 transition-colors" style="color: #8898aa">
+          ${icons.arrowLeft} Back
+        </button>
+      `;
+    }
+
+    function renderQuestion() {
+      if (state.showResults || state.selectedProject) return '';
+      const q = questions[state.currentStep];
+      return `
+        <div class="card rounded-2xl p-6 md:p-8">
+          <h2 class="text-xl md:text-2xl font-semibold mb-6">${q.question}</h2>
+          <div class="space-y-3">
+            ${q.options.map(opt => `
+              <button onclick="handleAnswer('${q.id}', '${opt.value}')" class="option-btn w-full flex items-center gap-4 p-4 rounded-xl text-left">
+                <div class="icon-box p-2 rounded-lg">${icons[opt.icon]}</div>
+                <span class="flex-1">${opt.label}</span>
+                <span style="color: #8898aa">${icons.chevron}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderResults() {
+      if (!state.showResults || state.selectedProject) return '';
+      const recs = getRecommendations(state.answers);
+      return `
+        <div class="space-y-6">
+          <div class="card rounded-2xl p-6 md:p-8">
+            <h2 class="text-xl font-semibold mb-2">Your best bets:</h2>
+            <p class="text-sm mb-6" style="color: #8898aa">Based on your story goals and time. Click any to see starter prompts.</p>
+            <div class="space-y-4">
+              ${recs.map((rec, idx) => `
+                <button onclick="selectProject('${rec.key}')" class="option-btn w-full text-left p-4 rounded-xl">
+                  <div class="flex items-start gap-4">
+                    <div class="p-3 rounded-xl ${idx === 0 ? 'icon-box-active' : 'icon-box'}" ${idx === 0 ? `style="color: ${brand.navy}"` : ''}>
+                      ${icons[rec.icon]}
+                    </div>
+                    <div class="flex-1">
+                      <div class="flex items-center gap-2">
+                        <h3 class="font-semibold text-lg">${rec.name}</h3>
+                        ${idx === 0 ? `<span class="tag text-xs px-2 py-0.5 rounded-full font-medium">Top pick</span>` : ''}
+                      </div>
+                      <p class="text-sm mt-1" style="color: #8898aa">${rec.description}</p>
+                      <div class="flex gap-4 mt-2 text-xs" style="color: #667788">
+                        <span>&#9201; ${rec.time}</span>
+                        <span>&#128202; ${rec.complexity} complexity</span>
+                      </div>
+                    </div>
+                    <span style="color: #8898aa" class="mt-2">${icons.chevron}</span>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <button onclick="reset()" class="w-full py-3 transition-colors" style="color: #8898aa">Start over with different answers</button>
+        </div>
+      `;
+    }
+
+    function renderProjectDetail() {
+      if (!state.selectedProject) return '';
+      const project = projectTypes[state.selectedProject];
+      const prompt = vibePrompts[state.selectedProject];
+      return `
+        <div class="space-y-6">
+          <div class="card rounded-2xl p-6 md:p-8">
+            <div class="flex items-center gap-4 mb-6">
+              <div class="icon-box-active p-3 rounded-xl" style="color: ${brand.navy}">${icons[project.icon]}</div>
+              <div>
+                <h2 class="text-2xl font-bold">${project.name}</h2>
+                <p style="color: #8898aa">${project.description}</p>
+              </div>
+            </div>
+            <div class="space-y-6">
+              <div>
+                <h3 class="text-sm font-semibold uppercase tracking-wide mb-2" style="color: ${brand.green}">Examples in the wild</h3>
+                <ul class="space-y-2">
+                  ${project.examples.map(ex => `
+                    <li class="flex items-center gap-2" style="color: #c8d4e0">
+                      <span class="w-1.5 h-1.5 rounded-full" style="background: ${brand.green}"></span>
+                      ${ex}
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+              <div class="stat-box grid grid-cols-2 gap-4 p-4 rounded-xl">
+                <div>
+                  <div class="text-xs uppercase" style="color: #667788">Time estimate</div>
+                  <div class="font-semibold">${project.time}</div>
+                </div>
+                <div>
+                  <div class="text-xs uppercase" style="color: #667788">Complexity</div>
+                  <div class="font-semibold">${project.complexity}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card rounded-2xl p-6 md:p-8">
+            <h3 class="text-lg font-semibold mb-2 flex items-center gap-2">
+              <span style="color: ${brand.green}">${icons.code}</span>
+              Starter prompt
+            </h3>
+            <p class="text-sm mb-4" style="color: #8898aa">Copy this, fill in the brackets, and paste into your AI assistant.</p>
+            <div class="code-block rounded-xl p-4 font-mono text-sm whitespace-pre-wrap" style="color: #c8d4e0">${prompt}</div>
+            <button id="copy-btn" onclick="copyPrompt(\`${prompt.replace(/`/g, '\\`')}\`)" class="green-btn mt-4 w-full py-3 rounded-xl font-semibold">Copy prompt to clipboard</button>
+          </div>
+
+          <div class="tips-box rounded-2xl p-6">
+            <h3 class="font-semibold mb-3 flex items-center gap-2">
+              <span style="color: ${brand.green}">${icons.lightbulb}</span>
+              Vibe coding tips
+            </h3>
+            <ul class="space-y-2 text-sm" style="color: #c8d4e0">
+              <li>&#8226; Start ugly, ship fast. Polish comes later.</li>
+              <li>&#8226; Ask the AI to explain what it built—you'll learn faster.</li>
+              <li>&#8226; Test on your phone early. Mobile breaks everything.</li>
+              <li>&#8226; Keep your first version embarrassingly simple.</li>
+              <li>&#8226; Share with one colleague before going wide.</li>
+            </ul>
+          </div>
+
+          <button onclick="reset()" class="w-full py-3 transition-colors" style="color: #8898aa">Start over with different answers</button>
+        </div>
+      `;
+    }
+
+    function renderFooter() {
+      return `
+        <div class="mt-12 text-center text-sm" style="color: #667788">
+          <div class="flex justify-center mb-3 transform scale-50 origin-center">${renderLogo()}</div>
+          <p>Built for communications professionals who vibe code.</p>
+        </div>
+      `;
+    }
+
+    function render() {
+      document.getElementById('app').innerHTML = `
+        ${renderHeader()}
+        ${renderProgress()}
+        ${renderBackButton()}
+        ${renderQuestion()}
+        ${renderResults()}
+        ${renderProjectDetail()}
+        ${renderFooter()}
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>
